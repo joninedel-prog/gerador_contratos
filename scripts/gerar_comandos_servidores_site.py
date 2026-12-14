@@ -17,7 +17,16 @@ PAGINAS = [
      "Comandos - Servidores 3 - Login, edicao e entrega.html"),
     ("pagina_encontro4.html", "Máquina Virtual · Encontro 4",
      "Comandos - Servidores 4 - Maquina virtual no VirtualBox.html"),
+    ("pagina_formatura.html", "Livro de Recados · Formatura",
+     "Comandos - Formatura - Livro de recados.html"),
 ]
+
+BUSCA = {
+    "pagina_formatura.html": "Página de comandos para a última aula de um curso de servidores Linux: "
+    "cada equipe instala PHP e SQLite no Ubuntu Server pelo PuTTY e publica um livro de recados no Nginx. "
+    "Blocos com botão Copiar, tabela de comandos, consultas SQL e um quadro de problemas e soluções. "
+    "Parecido com um guia de laboratório ou tutorial passo a passo.",
+}
 
 estilo = (BASE / "estilo.html").read_text(encoding="utf-8")
 
@@ -30,5 +39,8 @@ for corpo, titulo, destino in PAGINAS:
     texto = (BASE / corpo).read_text(encoding="utf-8")
     texto = re.sub(r"\{\{code:([^}]+)\}\}", codigo, texto)
     assert "{{" not in texto, corpo
-    (SAIDA / destino).write_text(estilo.replace("{{titulo}}", titulo) + texto, encoding="utf-8")
+    cabeca = estilo.replace("{{titulo}}", titulo)
+    if corpo in BUSCA:
+        cabeca = cabeca.replace("</title>", '</title>\n<meta name="claude:search" content="' + BUSCA[corpo] + '">', 1)
+    (SAIDA / destino).write_text(cabeca + texto, encoding="utf-8")
     print("gerado:", destino)

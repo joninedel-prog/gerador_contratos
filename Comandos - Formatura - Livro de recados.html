@@ -1,0 +1,424 @@
+<title>Livro de Recados · Formatura</title>
+<meta name="claude:search" content="Página de comandos para a última aula de um curso de servidores Linux: cada equipe instala PHP e SQLite no Ubuntu Server pelo PuTTY e publica um livro de recados no Nginx. Blocos com botão Copiar, tabela de comandos, consultas SQL e um quadro de problemas e soluções. Parecido com um guia de laboratório ou tutorial passo a passo.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap">
+<style>
+/* Layout: uma coluna de bancada, na ordem da noite; cada passo diz se é DIGITAR ou COLAR */
+:root {
+  --bg: #f3f5f6;
+  --paper: #ffffff;
+  --ink: #15232b;
+  --muted: #56666f;
+  --line: #d5dde1;
+  --accent: #0b6e8a;
+  --accent-soft: #e2f0f4;
+  --type: #9a5a00;
+  --type-soft: #fbefd9;
+  --term-bg: #10181d;
+  --term-fg: #d7e6ea;
+  --warn: #b3261e;
+  --font-display: "IBM Plex Sans Condensed", "Arial Narrow", Arial, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1518; --paper: #162127; --ink: #e3ecef; --muted: #9aabb2; --line: #2b3a41;
+    --accent: #5cc3df; --accent-soft: #173540; --type: #f0b55a; --type-soft: #3a2c14;
+    --term-bg: #070b0d; --term-fg: #d7e6ea; --warn: #ff8a80; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1518; --paper: #162127; --ink: #e3ecef; --muted: #9aabb2; --line: #2b3a41;
+  --accent: #5cc3df; --accent-soft: #173540; --type: #f0b55a; --type-soft: #3a2c14;
+  --term-bg: #070b0d; --term-fg: #d7e6ea; --warn: #ff8a80; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 19px; line-height: 1.55;
+  margin: 0;
+}
+.wrap {
+  max-width: 1080px; margin: 0 auto;
+  padding-block: 28px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 28px;
+}
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: 2.5rem; }
+h2 { font-size: 1.6rem; }
+h3 { font-size: 1.08rem; }
+p { margin: 0; }
+code, .mono { font-family: var(--font-mono); font-size: .92em; }
+.eyebrow { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+
+header { display: flex; flex-direction: column; gap: 14px; }
+.bancada {
+  display: grid; grid-template-columns: auto 1fr; gap: 14px 22px; align-items: center;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px;
+}
+.bancada label { font-weight: 600; }
+.bancada select {
+  font: inherit; font-weight: 600; padding: 6px 10px; border-radius: 6px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+}
+.dados { display: flex; flex-wrap: wrap; gap: 8px 22px; min-width: 0; }
+.dados div { display: flex; flex-direction: column; }
+.dados span.k { font-size: .75rem; color: var(--muted); letter-spacing: .05em; text-transform: uppercase; }
+.dados span.v { font-family: var(--font-mono); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.legenda { display: flex; flex-wrap: wrap; gap: 10px 18px; font-size: .92rem; color: var(--muted); }
+.tag {
+  display: inline-block; font-size: .72rem; font-weight: 600; letter-spacing: .07em; text-transform: uppercase;
+  padding: 2px 8px; border-radius: 4px; vertical-align: middle;
+}
+.tag.digite { background: var(--type-soft); color: var(--type); }
+.tag.cole { background: var(--accent-soft); color: var(--accent); }
+
+section.passo { display: flex; flex-direction: column; gap: 12px; padding-top: 22px; border-top: 1px solid var(--line); }
+.passo-head { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.num { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 1.6rem; }
+
+ol, ul { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 4px; }
+
+.cmds { border: 1px solid var(--line); border-radius: 8px; background: var(--paper); overflow-x: auto; }
+.cmds table { border-collapse: collapse; width: 100%; }
+.cmds td { padding: 7px 12px; border-top: 1px solid var(--line); vertical-align: top; }
+.cmds tr:first-child td { border-top: 0; }
+.cmds td:first-child { font-family: var(--font-mono); font-weight: 600; white-space: nowrap; color: var(--type); }
+.cmds td:last-child { color: var(--muted); font-size: .94rem; }
+
+.bloco { border-radius: 8px; background: var(--term-bg); color: var(--term-fg); overflow: hidden; }
+.bloco-top {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  padding: 8px 10px 8px 14px; border-bottom: 1px solid #ffffff1a; font-size: .85rem; color: #9fb4bb;
+}
+.bloco pre {
+  margin: 0; padding: 12px 14px; overflow-x: auto; font-family: var(--font-mono); font-size: .9rem; line-height: 1.6;
+  white-space: pre;
+}
+.bloco pre.texto { white-space: pre-wrap; font-family: var(--font-body); font-size: .95rem; }
+button.copiar {
+  font: inherit; font-weight: 600; font-size: .85rem; cursor: pointer;
+  padding: 6px 14px; border-radius: 6px; border: 0; background: var(--accent); color: #fff;
+}
+:root:not([data-theme="light"]) button.copiar { color: #fff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) button.copiar { color: #06222b; } }
+:root[data-theme="dark"] button.copiar { color: #06222b; }
+button.copiar.ok { background: var(--type); }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--type); outline-offset: 2px; }
+
+.perg { background: var(--type-soft); border-radius: 8px; padding: 10px 14px; font-size: .95rem; }
+.perg strong { color: var(--type); }
+.aviso { border-left: 4px solid var(--warn); padding: 6px 0 6px 12px; font-size: .95rem; }
+.aviso strong { color: var(--warn); }
+
+.campo { display: flex; flex-direction: column; gap: 6px; }
+.campo label { font-weight: 600; font-size: .95rem; }
+.campo input {
+  font: inherit; padding: 9px 12px; border-radius: 6px; border: 1px solid var(--line);
+  background: var(--paper); color: var(--ink); width: 100%;
+}
+.teclas { display: flex; flex-wrap: wrap; gap: 8px; }
+.teclas span { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; font-size: .92rem; }
+.teclas b { font-family: var(--font-mono); }
+
+.travou { border: 1px solid var(--line); border-radius: 8px; background: var(--paper); overflow-x: auto; }
+.travou table { border-collapse: collapse; width: 100%; font-size: .94rem; }
+.travou th, .travou td { text-align: left; padding: 8px 12px; border-top: 1px solid var(--line); vertical-align: top; }
+.travou th { border-top: 0; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.travou td:first-child { font-family: var(--font-mono); font-size: .86rem; color: var(--warn); min-width: 12em; }
+
+footer { color: var(--muted); font-size: .85rem; }
+.bloco pre.codigo { max-height: 70vh; overflow: auto; }
+details.dic { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; }
+details.dic summary { cursor: pointer; font-weight: 600; }
+details.dic .cmds { margin-top: 10px; }
+.arquivos { display: flex; flex-wrap: wrap; gap: 8px; }
+.arquivos span { font-family: var(--font-mono); font-size: .9rem; background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; }
+.arquivos span.novo { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.linha-log { white-space: pre-wrap !important; word-break: break-all; }
+.partes { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; font-size: .95rem; }
+.partes code { color: var(--type); font-weight: 600; }
+@media (max-width: 520px) {
+  body { font-size: 16px; }
+  h1 { font-size: 1.7rem; }
+  .partes { grid-template-columns: 1fr; }
+  .bancada { grid-template-columns: 1fr; }
+}
+</style>
+
+<div class="wrap">
+<header>
+  <span class="eyebrow">Servidores com Linux · Última aula · 16/12 · CEJA Itapiranga</span>
+  <h1>Livro de recados da formatura</h1>
+  <p>O servidor da equipe ganha uma página que <b>guarda</b> o que os visitantes escrevem. Colegas, professor e convidados passam pelas bancadas e deixam um recado de despedida. No fim, cada equipe lê o seu livro.</p>
+  <div class="bancada">
+    <label for="equipe">Equipe</label>
+    <div class="dados">
+      <select id="equipe" aria-label="Número da equipe">
+        <option>1</option><option>2</option><option>3</option><option>4</option>
+        <option>5</option><option>6</option><option>7</option><option>8</option>
+      </select>
+      <div><span class="k">Servidor</span><span class="v">192.168.<i class="n1"></i>.10</span></div>
+      <div><span class="k">Usuário</span><span class="v">equipe<i class="n"></i></span></div>
+      <div><span class="k">Livro</span><span class="v">http://192.168.<i class="n1"></i>.10/recados.php</span></div>
+    </div>
+  </div>
+  <div class="legenda">
+    <span><span class="tag digite">Digite</span> você digita, letra por letra.</span>
+    <span><span class="tag cole">Cole</span> copie aqui e cole no PuTTY (botão direito). Leia antes de dar Enter.</span>
+  </div>
+  <div class="aviso"><strong>Antes de colar um bloco com sudo:</strong> digite <code>sudo -v</code> e a senha. Assim o sudo não pede senha no meio do bloco.</div>
+</header>
+
+<section class="passo">
+  <div class="passo-head"><span class="num">1</span><h2>Entrar no servidor</h2><span class="tag digite">Digite</span></div>
+  <p>Ligue o servidor e o PC. Abra o <b>PuTTY</b>, conecte em <code>192.168.<i class="n1"></i>.10</code>, usuário <code>equipe<i class="n"></i></code>.</p>
+  <div class="cmds"><table>
+    <tr><td>hostname</td><td>Confere se está no servidor certo: servidor-equipe<i class="n"></i></td></tr>
+    <tr><td>ping -c 3 google.com</td><td>O servidor tem internet? Sem internet o próximo passo não instala nada</td></tr>
+    <tr><td>sudo -v</td><td>Digite a senha agora, para o sudo não pedir no meio dos blocos</td></tr>
+  </table></div>
+</section>
+
+<section class="passo">
+  <div class="passo-head"><span class="num">2</span><h2>O servidor aprende PHP</h2><span class="tag cole">Cole</span></div>
+  <p>Até hoje o Nginx só entregava páginas prontas. Para <b>guardar</b> um recado, o servidor precisa rodar um programa quando o visitante clica em Enviar. Esse programa é o <b>PHP</b>. O lugar onde ele guarda é o <b>SQLite</b>, um banco de dados que é um arquivo só.</p>
+  <div class="bloco">
+    <div class="bloco-top"><span>Instalar o PHP, o SQLite e a pasta do banco</span><button class="copiar" type="button">Copiar</button></div>
+    <pre class="codigo">sudo apt update
+sudo apt install -y php-fpm php-sqlite3 sqlite3
+php -v
+sudo mkdir -p /var/www/dados
+sudo chown www-data:www-data /var/www/dados
+sudo chmod 770 /var/www/dados
+ls /run/php/</pre>
+  </div>
+  <div class="perg"><strong>Confira:</strong> o <code>php -v</code> mostra a versão do PHP e o último comando mostra um arquivo terminado em <code>.sock</code>. É por esse “tubo” que o Nginx conversa com o PHP.</div>
+</section>
+
+<section class="passo">
+  <div class="passo-head"><span class="num">3</span><h2>Ensinar o Nginx a chamar o PHP</h2><span class="tag cole">Cole</span></div>
+  <div class="bloco">
+    <div class="bloco-top"><span>A nova configuração do site (guarda uma cópia da antiga antes)</span><button class="copiar" type="button">Copiar</button></div>
+    <pre class="codigo">sudo cp /etc/nginx/sites-available/default ~/nginx-default.original
+sudo tee /etc/nginx/sites-available/default &gt; /dev/null &lt;&lt;'FIM'
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    root /var/www/html;
+    index index.html index.php;
+    server_name _;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+
+    location ~ \.php$ {
+        include snippets/fastcgi-php.conf;
+        fastcgi_pass unix:/run/php/php-fpm.sock;
+    }
+}
+FIM
+sudo nginx -t
+sudo systemctl reload nginx</pre>
+  </div>
+  <div class="perg"><strong>Confira:</strong> o <code>nginx -t</code> tem que responder <code>syntax is ok</code> e <code>test is successful</code>. Se der erro, NÃO siga: veja “Se travar”. Abra <code>http://192.168.<i class="n1"></i>.10</code>: o site antigo tem que continuar no ar.</div>
+</section>
+
+<section class="passo">
+  <div class="passo-head"><span class="num">4</span><h2>A página do livro de recados</h2><span class="tag cole">Cole</span></div>
+  <p>O bloco cria o arquivo <code>recados.php</code> inteiro, confere se não tem erro e pede a página ao próprio servidor.</p>
+  <div class="bloco">
+    <div class="bloco-top"><span>recados.php (já com o número da equipe)</span><button class="copiar" type="button">Copiar</button></div>
+    <pre class="codigo" id="recados">sudo tee /var/www/html/recados.php &gt; /dev/null &lt;&lt;'FIM'
+&lt;?php
+// Livro de recados da formatura. Troque só a linha de baixo:
+$NOME = 'Equipe __N__';
+
+// O banco: um arquivo só, guardado FORA da pasta do site
+$banco = new PDO('sqlite:/var/www/dados/recados.db');
+$banco-&gt;setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+$banco-&gt;exec("CREATE TABLE IF NOT EXISTS recados (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  nome TEXT NOT NULL,
+  recado TEXT NOT NULL,
+  criado_em TEXT DEFAULT (datetime('now', 'localtime'))
+)");
+
+// h(): mostra o texto do visitante como texto, nunca como código
+function h($t) { return htmlspecialchars((string) $t, ENT_QUOTES, 'UTF-8'); }
+
+// Chegou um recado? Guarda no banco e volta para a página
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+  $nome = trim($_POST['nome'] ?? '');
+  $recado = trim($_POST['recado'] ?? '');
+  if ($nome !== '' &amp;&amp; $recado !== '') {
+    $sql = $banco-&gt;prepare('INSERT INTO recados (nome, recado) VALUES (?, ?)');
+    $sql-&gt;execute([iconv_substr($nome, 0, 60, "UTF-8"), iconv_substr($recado, 0, 400, "UTF-8")]);
+    header('Location: recados.php?ok=1');
+    exit;
+  }
+  header('Location: recados.php');
+  exit;
+}
+
+$lista = $banco-&gt;query('SELECT nome, recado, criado_em FROM recados ORDER BY id DESC')-&gt;fetchAll();
+?&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html lang="pt-BR"&gt;
+&lt;head&gt;
+&lt;meta charset="UTF-8"&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+&lt;title&gt;Livro de recados - &lt;?= h($NOME) ?&gt;&lt;/title&gt;
+&lt;style&gt;
+  body { font-family: Arial, sans-serif; margin: 0; background: #f5f1e8; color: #222; }
+  header { background: #1f3b57; color: #fff; padding: 22px 16px; text-align: center; }
+  header h1 { margin: 0; font-size: 26px; }
+  header p { margin: 6px 0 0; color: #f0c95a; }
+  main { max-width: 760px; margin: 20px auto; padding: 0 14px; }
+  form, .recado { background: #fff; border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+  label { display: block; font-weight: bold; margin-top: 10px; }
+  input, textarea { width: 100%; padding: 10px; font-size: 16px; box-sizing: border-box; margin-top: 4px; }
+  button { background: #1f3b57; color: #fff; border: 0; padding: 12px 20px; font-size: 16px; border-radius: 6px; margin-top: 12px; cursor: pointer; }
+  .ok { background: #e6f6ea; padding: 12px; border-radius: 6px; margin-bottom: 14px; }
+  .recado p { margin: 0 0 8px; white-space: pre-wrap; }
+  .recado small { color: #666; }
+  footer { text-align: center; color: #666; font-size: 13px; padding: 20px; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;header&gt;
+  &lt;h1&gt;Livro de recados - &lt;?= h($NOME) ?&gt;&lt;/h1&gt;
+  &lt;p&gt;Formatura do Curso FIC · CEJA Itapiranga · 2026&lt;/p&gt;
+&lt;/header&gt;
+&lt;main&gt;
+  &lt;?php if (isset($_GET['ok'])): ?&gt;&lt;p class="ok"&gt;Recado guardado. Obrigado!&lt;/p&gt;&lt;?php endif; ?&gt;
+  &lt;form method="post"&gt;
+    &lt;label&gt;Seu nome &lt;input name="nome" required maxlength="60"&gt;&lt;/label&gt;
+    &lt;label&gt;Seu recado &lt;textarea name="recado" rows="4" required maxlength="400"&gt;&lt;/textarea&gt;&lt;/label&gt;
+    &lt;button type="submit"&gt;Deixar recado&lt;/button&gt;
+  &lt;/form&gt;
+  &lt;h2&gt;&lt;?= count($lista) ?&gt; recado(s)&lt;/h2&gt;
+  &lt;?php foreach ($lista as $r): ?&gt;
+    &lt;div class="recado"&gt;
+      &lt;p&gt;&lt;?= h($r['recado']) ?&gt;&lt;/p&gt;
+      &lt;small&gt;&lt;?= h($r['nome']) ?&gt; · &lt;?= h($r['criado_em']) ?&gt;&lt;/small&gt;
+    &lt;/div&gt;
+  &lt;?php endforeach; ?&gt;
+&lt;/main&gt;
+&lt;footer&gt;Site hospedado no próprio servidor da equipe, com Linux, Nginx, PHP e SQLite.&lt;/footer&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+FIM
+php -l /var/www/html/recados.php
+curl -s -o /dev/null -w "Resposta do site: %{http_code}\n" http://localhost/recados.php</pre>
+  </div>
+  <div class="perg"><strong>Confira:</strong> as duas últimas linhas têm que mostrar <code>No syntax errors detected</code> e <code>Resposta do site: 200</code>.</div>
+  <p>Agora personalize <span class="tag digite">Digite</span></p>
+  <div class="cmds"><table>
+    <tr><td>sudo nano /var/www/html/recados.php</td><td>Na 3ª linha, troque <code>Equipe <i class="n"></i></code> pelo nome da equipe ou do negócio. Mantenha as aspas. Ctrl+O, Enter, Ctrl+X</td></tr>
+    <tr><td>php -l /var/www/html/recados.php</td><td>Confere se a troca não quebrou nada</td></tr>
+  </table></div>
+  <p>Abra no navegador do PC: <code>http://192.168.<i class="n1"></i>.10/recados.php</code> e deixe o primeiro recado da própria equipe.</p>
+</section>
+
+<section class="passo">
+  <div class="passo-head"><span class="num">5</span><h2>Um botão no site para o livro</h2><span class="tag digite">Digite</span></div>
+  <div class="cmds"><table>
+    <tr><td>cd /var/www/html</td><td>A pasta do site</td></tr>
+    <tr><td>sudo cp index.html ~/index-antes-da-formatura.html</td><td>Técnico sempre faz cópia antes de mexer</td></tr>
+    <tr><td>sudo nano index.html</td><td>Logo antes de <code>&lt;/body&gt;</code>, escreva a linha abaixo. Ctrl+O, Enter, Ctrl+X</td></tr>
+  </table></div>
+  <div class="bloco">
+    <div class="bloco-top"><span>A linha do botão</span><button class="copiar" type="button">Copiar</button></div>
+    <pre>&lt;p style="text-align:center"&gt;&lt;a href="recados.php"&gt;Deixe seu recado para a equipe&lt;/a&gt;&lt;/p&gt;</pre>
+  </div>
+  <p>Ctrl+F5 no navegador: o link aparece no fim da página inicial.</p>
+</section>
+
+<section class="passo">
+  <div class="passo-head"><span class="num">6</span><h2>A mostra: visite as outras bancadas</h2></div>
+  <p>Deixe o site aberto na bancada. Passe pelas outras equipes, abra o livro delas pelo IP e deixe um recado de verdade. Endereços: <code>http://192.168.1<b>N</b>.10/recados.php</code>, com N = número da equipe.</p>
+  <p>Enquanto isso, veja os visitantes chegando ao <b>seu</b> servidor <span class="tag digite">Digite</span></p>
+  <div class="cmds"><table>
+    <tr><td>sudo tail -f /var/log/nginx/access.log</td><td>Cada linha é um visitante: o IP dele, a hora e a página. POST /recados.php é alguém deixando recado. Ctrl+C para sair</td></tr>
+  </table></div>
+</section>
+
+<section class="passo">
+  <div class="passo-head"><span class="num">7</span><h2>O banco por dentro</h2><span class="tag digite">Digite</span></div>
+  <p>O navegador mostra a página bonita. O técnico olha direto no banco.</p>
+  <div class="cmds"><table>
+    <tr><td>ls -l /var/www/dados</td><td>O banco é um arquivo: recados.db</td></tr>
+    <tr><td>sudo sqlite3 /var/www/dados/recados.db "SELECT COUNT(*) FROM recados;"</td><td>Quantos recados chegaram</td></tr>
+    <tr><td>sudo sqlite3 -box /var/www/dados/recados.db "SELECT id, nome, criado_em FROM recados;"</td><td>Quem escreveu e quando</td></tr>
+    <tr><td>sudo sqlite3 /var/www/dados/recados.db "DELETE FROM recados WHERE id = 5;"</td><td>Apaga o recado número 5 (troque o número). É assim que se tira um recado indevido</td></tr>
+    <tr><td>sudo cp /var/www/dados/recados.db ~/recados-formatura.db</td><td>Guarda uma cópia dos recados</td></tr>
+  </table></div>
+  <div class="perg"><strong>Pense:</strong> o visitante digitou o nome no site e ele foi parar num arquivo do servidor. Quem cuida do servidor vê tudo que os visitantes escrevem. Por isso existe a LGPD: o técnico tem responsabilidade sobre esses dados.</div>
+</section>
+
+<section class="passo">
+  <div class="passo-head"><span class="num">!</span><h2>Se travar</h2></div>
+  <div class="travou"><table>
+    <tr><th>O que aparece</th><th>O que fazer</th></tr>
+    <tr><td>Pediu senha no meio do bloco</td><td>Ctrl+C, digite sudo -v, a senha, e cole o bloco de novo</td></tr>
+    <tr><td>apt: Temporary failure resolving</td><td>O servidor está sem internet. Confira o cabo da WAN do roteador e o ping -c 3 google.com</td></tr>
+    <tr><td>apt: Could not get lock</td><td>Outro apt está rodando (atualização automática). Espere 2 minutos e cole o bloco de novo</td></tr>
+    <tr><td>nginx -t: emerg ou failed</td><td>O bloco entrou cortado. Volte ao original: sudo cp ~/nginx-default.original /etc/nginx/sites-available/default e cole o bloco de novo, inteiro</td></tr>
+    <tr><td>Resposta do site: 502</td><td>O nome do “tubo” é outro. Rode o comando da linha de baixo</td></tr>
+    <tr><td>Conserto do 502</td><td>sudo sed -i "s#unix:.*sock#unix:$(ls /run/php/php*-fpm.sock | tail -1)#" /etc/nginx/sites-available/default && sudo nginx -t && sudo systemctl reload nginx</td></tr>
+    <tr><td>Resposta do site: 404</td><td>O arquivo não foi criado. ls /var/www/html deve mostrar recados.php. Cole o bloco do passo 4 de novo</td></tr>
+    <tr><td>O navegador baixa o .php em vez de abrir</td><td>sudo systemctl reload nginx e depois Ctrl+F5</td></tr>
+    <tr><td>Erro 500 ou página em branco</td><td>sudo tail /var/log/nginx/error.log mostra o erro. Quase sempre é aspas faltando na linha do nome (passo 4)</td></tr>
+    <tr><td>unable to open database file</td><td>A pasta do banco não existe ou não é do www-data. Rode de novo as linhas com /var/www/dados do passo 2</td></tr>
+    <tr><td>Nada resolveu</td><td>A equipe vai para a mostra com o site que já tem e deixa recados nos livros das outras. Ninguém fica de fora</td></tr>
+  </table></div>
+</section>
+
+<footer>Curso FIC Montador e Reparador de Computadores · CEJA Itapiranga · 2026</footer>
+</div>
+
+<script>
+(function () {
+  var sel = document.getElementById("equipe");
+  var recados = document.getElementById("recados");
+  var original = recados.textContent;
+  function ler(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function gravar(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function aplicar() {
+    var n = sel.value;
+    document.querySelectorAll("i.n").forEach(function (el) { el.textContent = n; });
+    document.querySelectorAll("i.n1").forEach(function (el) { el.textContent = "1" + n; });
+    recados.textContent = original.replace("__N__", n);
+  }
+  var salvo = ler("equipe");
+  if (salvo && /^[1-8]$/.test(salvo)) sel.value = salvo;
+  aplicar();
+  sel.addEventListener("change", function () { gravar("equipe", sel.value); aplicar(); });
+
+  document.querySelectorAll("button.copiar").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var pre = btn.closest(".bloco").querySelector("pre");
+      var txt = pre.textContent;
+      function feito() {
+        btn.textContent = "Copiado";
+        btn.classList.add("ok");
+        setTimeout(function () { btn.textContent = "Copiar"; btn.classList.remove("ok"); }, 1800);
+      }
+      function selecionar() {
+        var r = document.createRange(); r.selectNodeContents(pre);
+        var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+        btn.textContent = "Ctrl+C para copiar";
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(feito, selecionar);
+      } else { selecionar(); }
+    });
+  });
+})();
+</script>
