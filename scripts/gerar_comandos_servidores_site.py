@@ -17,13 +17,13 @@ PAGINAS = [
      "Comandos - Servidores 3 - Login, edicao e entrega.html"),
     ("pagina_encontro4.html", "Máquina Virtual · Encontro 4",
      "Comandos - Servidores 4 - Maquina virtual no VirtualBox.html"),
-    ("pagina_formatura.html", "Livro de Recados · Formatura",
-     "Comandos - Formatura - Livro de recados.html"),
+    ("pagina_formatura.html", "Cadastro · Formatura",
+     "Comandos - Formatura - Cadastro.html"),
 ]
 
 BUSCA = {
     "pagina_formatura.html": "Página de comandos para a última aula de um curso de servidores Linux: "
-    "cada equipe instala PHP e SQLite no Ubuntu Server pelo PuTTY e publica um livro de recados no Nginx. "
+    "cada equipe instala PHP e SQLite no Ubuntu Server pelo PuTTY e publica uma página de cadastro no Nginx, com lista pública só de nomes. "
     "Blocos com botão Copiar, tabela de comandos, consultas SQL e um quadro de problemas e soluções. "
     "Parecido com um guia de laboratório ou tutorial passo a passo.",
 }

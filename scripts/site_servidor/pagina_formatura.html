@@ -1,8 +1,8 @@
 <div class="wrap">
 <header>
   <span class="eyebrow">Servidores com Linux · Última aula · 16/12 · CEJA Itapiranga</span>
-  <h1>Livro de recados da formatura</h1>
-  <p>O servidor da equipe ganha uma página que <b>guarda</b> o que os visitantes escrevem. Colegas, professor e convidados passam pelas bancadas e deixam um recado de despedida. No fim, cada equipe lê o seu livro.</p>
+  <h1>O site recebe cadastros</h1>
+  <p>O site da equipe ganha uma página de <b>cadastro</b>: o visitante deixa nome, telefone e o que procura, e o servidor <b>guarda</b> tudo num banco de dados. Na página aparece só a lista de nomes de quem se cadastrou. O resto, só o dono do servidor vê.</p>
   <div class="bancada">
     <label for="equipe">Equipe</label>
     <div class="dados">
@@ -12,7 +12,7 @@
       </select>
       <div><span class="k">Servidor</span><span class="v">192.168.<i class="n1"></i>.10</span></div>
       <div><span class="k">Usuário</span><span class="v">equipe<i class="n"></i></span></div>
-      <div><span class="k">Livro</span><span class="v">http://192.168.<i class="n1"></i>.10/recados.php</span></div>
+      <div><span class="k">Cadastro</span><span class="v">http://192.168.<i class="n1"></i>.10/cadastro.php</span></div>
     </div>
   </div>
   <div class="legenda">
@@ -34,7 +34,7 @@
 
 <section class="passo">
   <div class="passo-head"><span class="num">2</span><h2>O servidor aprende PHP</h2><span class="tag cole">Cole</span></div>
-  <p>Até hoje o Nginx só entregava páginas prontas. Para <b>guardar</b> um recado, o servidor precisa rodar um programa quando o visitante clica em Enviar. Esse programa é o <b>PHP</b>. O lugar onde ele guarda é o <b>SQLite</b>, um banco de dados que é um arquivo só.</p>
+  <p>Até hoje o Nginx só entregava páginas prontas. Para <b>guardar</b> um cadastro, o servidor precisa rodar um programa quando o visitante clica em Enviar. Esse programa é o <b>PHP</b>. O lugar onde ele guarda é o <b>SQLite</b>, um banco de dados que é um arquivo só.</p>
   <div class="bloco">
     <div class="bloco-top"><span>Instalar o PHP, o SQLite e a pasta do banco</span><button class="copiar" type="button">Copiar</button></div>
     <pre class="codigo">{{code:formatura/instalar.sh}}</pre>
@@ -52,41 +52,47 @@
 </section>
 
 <section class="passo">
-  <div class="passo-head"><span class="num">4</span><h2>A página do livro de recados</h2><span class="tag cole">Cole</span></div>
-  <p>O bloco cria o arquivo <code>recados.php</code> inteiro, confere se não tem erro e pede a página ao próprio servidor.</p>
+  <div class="passo-head"><span class="num">4</span><h2>A página de cadastro</h2><span class="tag cole">Cole</span></div>
+  <p>O bloco cria o arquivo <code>cadastro.php</code> inteiro, confere se não tem erro e pede a página ao próprio servidor.</p>
   <div class="bloco">
-    <div class="bloco-top"><span>recados.php (já com o número da equipe)</span><button class="copiar" type="button">Copiar</button></div>
-    <pre class="codigo" id="recados">{{code:formatura/recados.sh}}</pre>
+    <div class="bloco-top"><span>cadastro.php (já com o número da equipe)</span><button class="copiar" type="button">Copiar</button></div>
+    <pre class="codigo" id="cadastro">{{code:formatura/cadastro.sh}}</pre>
   </div>
   <div class="perg"><strong>Confira:</strong> as duas últimas linhas têm que mostrar <code>No syntax errors detected</code> e <code>Resposta do site: 200</code>.</div>
   <p>Agora personalize <span class="tag digite">Digite</span></p>
   <div class="cmds"><table>
-    <tr><td>sudo nano /var/www/html/recados.php</td><td>Na 3ª linha, troque <code>Equipe <i class="n"></i></code> pelo nome da equipe ou do negócio. Mantenha as aspas. Ctrl+O, Enter, Ctrl+X</td></tr>
-    <tr><td>php -l /var/www/html/recados.php</td><td>Confere se a troca não quebrou nada</td></tr>
+    <tr><td>sudo nano /var/www/html/cadastro.php</td><td>Troque as linhas 3, 4 e 5. Ctrl+O, Enter, Ctrl+X</td></tr>
+    <tr><td>php -l /var/www/html/cadastro.php</td><td>Confere se a troca não quebrou nada</td></tr>
   </table></div>
-  <p>Abra no navegador do PC: <code>http://192.168.<i class="n1"></i>.10/recados.php</code> e deixe o primeiro recado da própria equipe.</p>
+  <div class="partes">
+    <code>$NOME_SITE</code><span>O nome da equipe ou do negócio, entre as aspas</span>
+    <code>$COR</code><span>A cor do topo e do botão. Peça o código ao ChatGPT, tipo <code>#c0392b</code></span>
+    <code>$OPCOES</code><span>As opções do “O que você procura”. Ex.: barbearia → <code>['Corte', 'Barba', 'Corte + barba']</code>. Mantenha as aspas e as vírgulas</span>
+  </div>
+  <p>Abra no navegador do PC: <code>http://192.168.<i class="n1"></i>.10/cadastro.php</code> e faça o primeiro cadastro da própria equipe.</p>
+  <div class="aviso"><strong>Na aula, telefone inventado.</strong> Quem visita os sites dos colegas usa <code>(49) 90000-0000</code> ou parecido. Dado de verdade só em site de verdade.</div>
 </section>
 
 <section class="passo">
-  <div class="passo-head"><span class="num">5</span><h2>Um botão no site para o livro</h2><span class="tag digite">Digite</span></div>
+  <div class="passo-head"><span class="num">5</span><h2>Um botão no site para o cadastro</h2><span class="tag digite">Digite</span></div>
   <div class="cmds"><table>
     <tr><td>cd /var/www/html</td><td>A pasta do site</td></tr>
-    <tr><td>sudo cp index.html ~/index-antes-da-formatura.html</td><td>Técnico sempre faz cópia antes de mexer</td></tr>
+    <tr><td>sudo cp index.html ~/index-antes-do-cadastro.html</td><td>Técnico sempre faz cópia antes de mexer</td></tr>
     <tr><td>sudo nano index.html</td><td>Logo antes de <code>&lt;/body&gt;</code>, escreva a linha abaixo. Ctrl+O, Enter, Ctrl+X</td></tr>
   </table></div>
   <div class="bloco">
     <div class="bloco-top"><span>A linha do botão</span><button class="copiar" type="button">Copiar</button></div>
-    <pre>&lt;p style="text-align:center"&gt;&lt;a href="recados.php"&gt;Deixe seu recado para a equipe&lt;/a&gt;&lt;/p&gt;</pre>
+    <pre>&lt;p style="text-align:center"&gt;&lt;a href="cadastro.php"&gt;Cadastre-se&lt;/a&gt;&lt;/p&gt;</pre>
   </div>
   <p>Ctrl+F5 no navegador: o link aparece no fim da página inicial.</p>
 </section>
 
 <section class="passo">
   <div class="passo-head"><span class="num">6</span><h2>A mostra: visite as outras bancadas</h2></div>
-  <p>Deixe o site aberto na bancada. Passe pelas outras equipes, abra o livro delas pelo IP e deixe um recado de verdade. Endereços: <code>http://192.168.1<b>N</b>.10/recados.php</code>, com N = número da equipe.</p>
+  <p>Deixe o site aberto na bancada. Passe pelas outras equipes e cadastre-se no site delas pelo IP, com telefone inventado. Endereços: <code>http://192.168.1<b>N</b>.10/cadastro.php</code>, com N = número da equipe. Volte ao seu site e veja a lista de nomes crescer.</p>
   <p>Enquanto isso, veja os visitantes chegando ao <b>seu</b> servidor <span class="tag digite">Digite</span></p>
   <div class="cmds"><table>
-    <tr><td>sudo tail -f /var/log/nginx/access.log</td><td>Cada linha é um visitante: o IP dele, a hora e a página. POST /recados.php é alguém deixando recado. Ctrl+C para sair</td></tr>
+    <tr><td>sudo tail -f /var/log/nginx/access.log</td><td>Cada linha é um visitante: o IP dele, a hora e a página. POST /cadastro.php é alguém enviando cadastro. Ctrl+C para sair</td></tr>
   </table></div>
 </section>
 
@@ -94,13 +100,14 @@
   <div class="passo-head"><span class="num">7</span><h2>O banco por dentro</h2><span class="tag digite">Digite</span></div>
   <p>O navegador mostra a página bonita. O técnico olha direto no banco.</p>
   <div class="cmds"><table>
-    <tr><td>ls -l /var/www/dados</td><td>O banco é um arquivo: recados.db</td></tr>
-    <tr><td>sudo sqlite3 /var/www/dados/recados.db "SELECT COUNT(*) FROM recados;"</td><td>Quantos recados chegaram</td></tr>
-    <tr><td>sudo sqlite3 -box /var/www/dados/recados.db "SELECT id, nome, criado_em FROM recados;"</td><td>Quem escreveu e quando</td></tr>
-    <tr><td>sudo sqlite3 /var/www/dados/recados.db "DELETE FROM recados WHERE id = 5;"</td><td>Apaga o recado número 5 (troque o número). É assim que se tira um recado indevido</td></tr>
-    <tr><td>sudo cp /var/www/dados/recados.db ~/recados-formatura.db</td><td>Guarda uma cópia dos recados</td></tr>
+    <tr><td>ls -l /var/www/dados</td><td>O banco é um arquivo: site.db</td></tr>
+    <tr><td>sudo sqlite3 /var/www/dados/site.db "SELECT COUNT(*) FROM cadastros;"</td><td>Quantos cadastros chegaram</td></tr>
+    <tr><td>sudo sqlite3 -box /var/www/dados/site.db "SELECT * FROM cadastros;"</td><td>Tudo: nome, telefone, opção, mensagem e hora. A página mostra só o nome; o dono vê tudo</td></tr>
+    <tr><td>sudo sqlite3 -box /var/www/dados/site.db "SELECT opcao, COUNT(*) FROM cadastros GROUP BY opcao;"</td><td>Qual serviço foi mais procurado</td></tr>
+    <tr><td>sudo sqlite3 /var/www/dados/site.db "DELETE FROM cadastros WHERE id = 5;"</td><td>Apaga o cadastro número 5 (troque o número). É assim que se tira um cadastro indevido, ou atende quem pediu para sair</td></tr>
+    <tr><td>sudo cp /var/www/dados/site.db ~/site-formatura.db</td><td>Guarda uma cópia do banco</td></tr>
   </table></div>
-  <div class="perg"><strong>Pense:</strong> o visitante digitou o nome no site e ele foi parar num arquivo do servidor. Quem cuida do servidor vê tudo que os visitantes escrevem. Por isso existe a LGPD: o técnico tem responsabilidade sobre esses dados.</div>
+  <div class="perg"><strong>Pense:</strong> a página mostra só o nome, mas o telefone e a mensagem estão guardados no servidor. Quem cuida do servidor vê tudo. Por que não mostrar o telefone na lista? E se alguém pedir para ter o cadastro apagado? A LGPD existe para isso: o técnico tem responsabilidade sobre esses dados.</div>
 </section>
 
 <section class="passo">
@@ -113,11 +120,11 @@
     <tr><td>nginx -t: emerg ou failed</td><td>O bloco entrou cortado. Volte ao original: sudo cp ~/nginx-default.original /etc/nginx/sites-available/default e cole o bloco de novo, inteiro</td></tr>
     <tr><td>Resposta do site: 502</td><td>O nome do “tubo” é outro. Rode o comando da linha de baixo</td></tr>
     <tr><td>Conserto do 502</td><td>sudo sed -i "s#unix:.*sock#unix:$(ls /run/php/php*-fpm.sock | tail -1)#" /etc/nginx/sites-available/default && sudo nginx -t && sudo systemctl reload nginx</td></tr>
-    <tr><td>Resposta do site: 404</td><td>O arquivo não foi criado. ls /var/www/html deve mostrar recados.php. Cole o bloco do passo 4 de novo</td></tr>
+    <tr><td>Resposta do site: 404</td><td>O arquivo não foi criado. ls /var/www/html deve mostrar cadastro.php. Cole o bloco do passo 4 de novo</td></tr>
     <tr><td>O navegador baixa o .php em vez de abrir</td><td>sudo systemctl reload nginx e depois Ctrl+F5</td></tr>
-    <tr><td>Erro 500 ou página em branco</td><td>sudo tail /var/log/nginx/error.log mostra o erro. Quase sempre é aspas faltando na linha do nome (passo 4)</td></tr>
+    <tr><td>Erro 500 ou página em branco</td><td>sudo tail /var/log/nginx/error.log mostra o erro. Quase sempre é aspas ou vírgula faltando nas linhas 3 a 5 (passo 4)</td></tr>
     <tr><td>unable to open database file</td><td>A pasta do banco não existe ou não é do www-data. Rode de novo as linhas com /var/www/dados do passo 2</td></tr>
-    <tr><td>Nada resolveu</td><td>A equipe vai para a mostra com o site que já tem e deixa recados nos livros das outras. Ninguém fica de fora</td></tr>
+    <tr><td>Nada resolveu</td><td>A equipe vai para a mostra com o site que já tem e se cadastra nos sites das outras. Ninguém fica de fora</td></tr>
   </table></div>
 </section>
 
@@ -127,15 +134,15 @@
 <script>
 (function () {
   var sel = document.getElementById("equipe");
-  var recados = document.getElementById("recados");
-  var original = recados.textContent;
+  var cad = document.getElementById("cadastro");
+  var original = cad.textContent;
   function ler(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function gravar(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function aplicar() {
     var n = sel.value;
     document.querySelectorAll("i.n").forEach(function (el) { el.textContent = n; });
     document.querySelectorAll("i.n1").forEach(function (el) { el.textContent = "1" + n; });
-    recados.textContent = original.replace("__N__", n);
+    cad.textContent = original.replace("__N__", n);
   }
   var salvo = ler("equipe");
   if (salvo && /^[1-8]$/.test(salvo)) sel.value = salvo;
